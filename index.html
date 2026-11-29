@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المصحف الإلكتروني المتكامل</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e5631;
+            --gold: #d4af37;
+            --bg: #fdfbf7;
+            --card-bg: #ffffff;
+            --controls-bg: #eef2e6;
+            --text: #222222;
+            --border: #e6e0d4;
+        }
+        body.dark-mode {
+            --primary: #143d22;
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --controls-bg: #181818;
+            --text: #e0e0e0;
+            --border: #333333;
+        }
+        body { font-family: 'Tajawal', sans-serif; background: var(--bg); margin: 0; color: var(--text); text-align: center; transition: 0.3s; }
+        header { background: var(--primary); color: #fff; padding: 15px; border-bottom: 4px solid var(--gold); display: flex; justify-content: space-between; align-items: center; }
+        header h1 { margin: 0; font-size: 18px; }
+        .theme-btn { width: auto; padding: 6px 12px; font-size: 14px; background: var(--gold); color: #000; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .controls { display: flex; flex-direction: column; gap: 10px; padding: 15px; background: var(--controls-bg); transition: 0.3s; }
+        select, button, input { padding: 12px; font-size: 16px; font-family: 'Tajawal', sans-serif; border-radius: 8px; border: 1px solid var(--border); box-sizing: border-box; background: var(--card-bg); color: var(--text); }
+        select { width: 100%; }
+        .container { max-width: 600px; margin: 15px auto; padding: 0 12px; }
+        .card { background: var(--card-bg); padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border: 1px solid var(--border); margin-bottom: 15px; transition: 0.3s; }
+        audio { width: 100%; margin-top: 10px; }
+        .bookmark-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+        .bookmark-bar button { flex: 1; padding: 10px; font-size: 14px; font-weight: bold; cursor: pointer; border: none; }
+        .btn-save { background: var(--gold); color: #000; }
+        .btn-goto { background: var(--primary); color: #fff; }
+        .page-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+        .page-nav button { flex: 1; background: var(--primary); color: #fff; border: none; font-weight: bold; cursor: pointer; }
+        .page-jump { display: flex; gap: 8px; margin-bottom: 12px; }
+        .page-jump input { flex: 1; text-align: center; }
+        .page-jump button { width: auto; padding: 0 20px; background: var(--primary); color: #fff; border: none; font-weight: bold; cursor: pointer; }
+        .mode-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+        .mode-btn { flex: 1; background: #e0e0e0; color: #333; border: none; font-weight: bold; cursor: pointer; padding: 10px; }
+        body.dark-mode .mode-btn { background: #333; color: #ccc; }
+        .mode-btn.active, body.dark-mode .mode-btn.active { background: var(--gold); color: #000; }
+        .page-img { width: 100%; border: 2px solid var(--gold); border-radius: 8px; background: #fff; min-height: 300px; transition: filter 0.3s; }
+        .tafsir-frame { width: 100%; height: 550px; border: 2px solid var(--gold); border-radius: 8px; background: #fff; display: none; }
+        body.dark-mode .page-img, body.dark-mode .tafsir-frame { filter: invert(0.92) hue-rotate(180deg); }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>المصحف الإلكتروني المتكامل</h1>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">الوضع الليلي 🌙</button>
+</header>
+
+<div class="controls">
+    <select id="surahSelect" onchange="changeSurah()"></select>
+    <select id="reciterSelect" onchange="saveReciter(); updatePage(true, false)">
+        <option value="https://dn710207.ca.archive.org/0/items/b240930bbbbbbbbb/">المنشاوي</option>
+        <option value="https://dn720708.ca.archive.org/0/items/483568356837_gmail_001/">فارس عباد</option>
+        <option value="https://everyayah.com/data/Maher_AlMuaiqly_64kbps/PageMp3s/Page">ماهر المعيقلى</option>
+         <option value="https://dn710707.ca.archive.org/0/items/Quran--alagami---604-part----full--mp3/">العجمي</option>
+           <option value="https://archive.org/download/c241210cccccccc/">العجمي معلم</option>
+ <option value="https://dn721604.ca.archive.org/0/items/ccc0241006cccc/">الدوسري</option>
+       <option value="https://archive.org/download/a1124aaaaaaaaaaa/">الطبلاوى مجود</option>
+ <option value="https://archive.org/download/Quran--abd-albasit-mogawwad-604-part---full/">عبد الباسط مجود</option>
+ <option value="https://everyayah.com/data/Abdul_Basit_Murattal_64kbps/PageMp3s/Page">عبد الباسط مرتل</option>
+        <option value="https://everyayah.com/data/Husary_Mujawwad_64kbps/PageMp3s/Page">الحصرى مجود</option>
+         <option value="https://dn711001.ca.archive.org/0/items/way2sona_20160507_1405/"> الحصرى مرتل</option>
+  <option value="https://dn710804.ca.archive.org/0/items/rabieaaa20035683568356835685863/">الحرم المكى</option>
+<option value="https://dn720701.ca.archive.org/0/items/c250104cccc/">صلاح الجمل </option>
+<option value="https://dn710207.ca.archive.org/0/items/c41004cccccccc/">الشريم </option>
+
+  <option value="https://everyayah.com/data/Hudhaify_64kbps/PageMp3s/Page">الحزيفي</option>
+  <option value="https://everyayah.com/data/Muhammad_Ayyoub_64kbps/PageMp3s/Page">محمد أيوب</option>
+        <option value="https://everyayah.com/data/Alafasy_64kbps/PageMp3s/Page">العفاسى</option>
+<option value="https://ia802901.us.archive.org/7/items/Quran--abd-albasit-mogawwad-604-part---full/">عبد الباسط مجود</option>
+ <option value="https://everyayah.com/data/Abdul_Basit_Murattal_64kbps/PageMp3s/Page">عبد الباسط مرتل</option>
+<option value="https://everyayah.com/data/Abdurrahmaan_As-Sudais_64kbps/PageMp3s/Page">السديسى </option>
+<option value="https://everyayah.com/data/Muhammad_Jibreel_64kbps/PageMp3s/Page">محمد جبريل </option>
+<option value="https://archive.org/download/rabieaaa2017_yahoo_21165666666/">على جابر </option>
+    </select>
+</div>
+
+<div class="container">
+    <div class="card">
+        <strong id="surahTitle" style="color: var(--gold); font-size: 18px;">سورة الفاتحة</strong>
+        <audio id="player" controls></audio>
+    </div>
+
+    <div class="card">
+        <div class="bookmark-bar">
+            <button class="btn-save" onclick="saveBookmark()">حفظ علامة 🔖</button>
+            <button class="btn-goto" id="gotoBookmarkBtn" onclick="goToBookmark()">العودة للعلامة (ص 1)</button>
+        </div>
+
+        <div class="mode-tabs">
+            <button class="mode-btn active" id="btnQuran" onclick="switchMode('quran')">صفحة المصحف</button>
+            <button class="mode-btn" id="btnTafsir" onclick="switchMode('tafsir')">التفاسير من موقع القران الكريم</button>
+        </div>
+
+        <div class="page-jump">
+            <input type="number" id="pageInput" min="1" max="604" placeholder="اكتب رقم الصفحة (1 - 604)">
+            <button onclick="jumpToPage()">انتقال</button>
+        </div>
+
+        <div class="page-nav">
+            <button onclick="movePage(-1)">الصفحة السابقة</button>
+            <strong id="pageNum">صفحة 1</strong>
+            <button onclick="movePage(1)">الصفحة التالية</button>
+        </div>
+
+        <img id="pageImg" class="page-img" src="https://archive.org" alt="عرض الصفحة">
+        <iframe id="tafsirFrame" class="tafsir-frame" src="https://quranenc.com"></iframe>
+    </div>
+</div>
+
+<script>
+var surahsStr = "الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس," +
+"هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه," +
+"الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم," +
+"لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر," +
+"فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق," +
+"الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة," +
+"الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج," +
+"نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس," +
+"التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد," +
+"الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات," +
+"القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر," +
+"المسد,الإخلاص,الفلق,الناس";
+
+var pagesStr = "1,2,50,77,106,128,151,177,187,208," +
+"221,235,249,255,262,267,282,293,305,312," +
+"322,332,342,350,359,367,377,385,396,404," +
+"411,415,418,428,434,440,446,453,458,467," +
+"477,483,489,496,499,502,507,511,515,518," +
+"520,523,526,528,531,534,537,542,545,549," +
+"551,553,554,556,558,560,562,564,566,568," +
+"570,572,574,575,577,578,580,582,583,585," +
+"586,587,587,589,590,591,591,592,593,594," +
+"595,595,596,596,597,597,598,598,599,599," +
+"600,600,601,601,601,602,602,602,603,603," +
+"603,604,604,604";
+
+var surahs = surahsStr.split(",");
+var startPages = pagesStr.split(",");
+
+function saveStore(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+}
+
+function getStore(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+
+var page = parseInt(getStore("quran_last_page")) || 1;
+var currentMode = "quran";
+var select = document.getElementById("surahSelect");
+
+for (var i = 0; i < surahs.length; i++) {
+    var opt = document.createElement("option");
+    opt.value = i + 1;
+    opt.textContent = (i + 1) + ". سورة " + surahs[i];
+    select.appendChild(opt);
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("dark-mode");
+    var isDark = document.body.classList.contains("dark-mode");
+    saveStore("quran_dark_mode", isDark ? "1" : "0");
+    document.getElementById("themeBtn").textContent = isDark ? "الوضع النهاري ☀️" : "الوضع الليلي 🌙";
+}
+
+function saveReciter() {
+    saveStore("quran_reciter", document.getElementById("reciterSelect").value);
+}
+
+function saveBookmark() {
+    saveStore("quran_bookmark", page);
+    updateBookmarkBtn();
+    alert("تم حفظ العلامة المرجعية عند صفحة (" + page + ") بنجاح");
+}
+
+function goToBookmark() {
+    var saved = parseInt(getStore("quran_bookmark")) || 1;
+    page = saved;
+    updatePage(false, true);
+}
+
+function updateBookmarkBtn() {
+    var saved = parseInt(getStore("quran_bookmark")) || 1;
+    document.getElementById("gotoBookmarkBtn").textContent = "العودة للعلامة (ص " + saved + ")";
+}
+
+function syncSurahWithPage() {
+    var surahIndex = 0;
+    for (var i = 0; i < startPages.length; i++) {
+        var sp = parseInt(startPages[i]);
+        if (sp <= page) {
+            if (parseInt(startPages[surahIndex]) === page && sp === page) {
+                continue;
+            }
+            surahIndex = i;
+        } else {
+            break;
+        }
+    }
+    select.value = surahIndex + 1;
+    document.getElementById("surahTitle").textContent = "سورة " + surahs[surahIndex];
+}
+
+function changeSurah() {
+    var s = parseInt(select.value);
+    document.getElementById("surahTitle").textContent = "سورة " + surahs[s - 1];
+    page = parseInt(startPages[s - 1]) || 1;
+    updatePage(false, false);
+}
+
+function switchMode(mode) {
+    currentMode = mode;
+    document.getElementById("btnQuran").classList.toggle("active", mode === "quran");
+    document.getElementById("btnTafsir").classList.toggle("active", mode === "tafsir");
+    
+    var img = document.getElementById("pageImg");
+    var frame = document.getElementById("tafsirFrame");
+    
+if (mode === "quran") {
+img.style.display = "block";
+frame.style.display = "none";
+} else {
+img.style.display = "none";
+frame.style.display = "block";
+}
+updateContentOnly();
+}
+function movePage(step) {
+page = Math.min(604, Math.max(1, page + step));
+updatePage(true, true);
+}
+function jumpToPage() {
+var val = parseInt(document.getElementById("pageInput").value);
+if (val >= 1 && val <= 604) {
+page = val;
+updatePage(true, true);
+}
+}
+function updateContentOnly() {
+var pPad = String(page).padStart(3, "0");
+document.getElementById("pageNum").textContent = "صفحة " + page;
+saveStore("quran_last_page", page);
+if (currentMode === "quran") {
+//document.getElementById("pageImg").src = "archive.org" + pPad + ".jpg";//
+document.getElementById("pageImg").src = `https://ia601600.us.archive.org/21/items/Quran4u_Quran_Qaloon/${pPad}.jpg`;
+} else {
+var surahNum = parseInt(select.value);
+document.getElementById("tafsirFrame").src =  `https://surahquran.com/page/${surahNum}.html`;
+//document.getElementById("tafsirFrame").src = "quranenc.com" + surahNum;//
+}
+}
+function updatePage(autoPlay, syncSurah) {
+var pPad = String(page).padStart(3, "0");
+var server = document.getElementById("reciterSelect").value;
+if (syncSurah) {
+syncSurahWithPage();
+}
+updateContentOnly();
+var player = document.getElementById("player");
+player.src = server + pPad + ".mp3";
+if (autoPlay) {
+player.play();
+}
+}
+document.getElementById("player").onended = function() {
+if (page < 604) {
+movePage(1);
+}
+};
+function initApp() {
+if (getStore("quran_dark_mode") === "1") {
+document.body.classList.add("dark-mode");
+document.getElementById("themeBtn").textContent = "الوضع النهاري ☀️";
+}
+var savedReciter = getStore("quran_reciter");
+if (savedReciter) {
+document.getElementById("reciterSelect").value = savedReciter;
+}
+updateBookmarkBtn();
+updatePage(false, true);
+}
+initApp();
+
+</script>
+</body>
+</html>
